@@ -1,5 +1,9 @@
 # DataGuard Clinical
 
+[![CI](https://github.com/ploidi/DataGuardClinical/actions/workflows/ci.yml/badge.svg)](https://github.com/ploidi/DataGuardClinical/actions/workflows/ci.yml)
+
+[Demo walkthrough](docs/DEMO.md) · [Validation evidence](docs/VERIFICATION.md) · [Technical architecture](docs/TECHNICAL.md)
+
 **Clinical visit data validation and remediation tracking** · Portfolio project 06 by [Yigit Bozbay](https://github.com/ploidi)
 
 DataGuard Clinical helps a clinical data reviewer identify which records need attention, explain which rules they failed, and verify which findings closed after a new extract arrives. It imports CSV and XLSX, supports configurable validation rules, and records each run in SQLite.

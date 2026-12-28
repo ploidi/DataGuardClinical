@@ -41,6 +41,12 @@ npx playwright install chromium
 node scripts/browser_smoke.cjs
 ```
 
-Set `DATAGUARD_CHROME` to use an existing Chromium executable. The Docker Compose and GitHub Actions YAML files parsed successfully. Docker execution requires a Docker-enabled host. The CI workflow contains a container build, health check, and seeded validation check. A hosted CI run was outside this local verification.
+Set `DATAGUARD_CHROME` to use an existing Chromium executable.
+
+## Hosted CI and Docker
+
+GitHub Actions on Ubuntu 26.04 passed all 26 tests, the dependency check, and the JavaScript syntax check. Docker Compose built and started the service. The health endpoint responded, the seeded validation returned six findings, and the same run was retrieved from SQLite after restarting the container.
+
+[Successful GitHub Actions run](https://github.com/ploidi/DataGuardClinical/actions/runs/52252980218)
 
 [Engine tests](../tests/test_engine.py) · [API tests](../tests/test_api.py) · [Browser smoke test](../scripts/browser_smoke.cjs) · [Demo](DEMO.md)

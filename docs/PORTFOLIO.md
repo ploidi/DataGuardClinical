@@ -4,7 +4,7 @@
 
 - Developed a clinical visit data-quality workspace using Python, Pandas, FastAPI, and SQLite, with CSV/XLSX ingestion, configurable validation rules, and severity-based review.
 - Implemented record-level comparison and traceable run history, with metadata-only CSV, JSON, and PDF exports. Verified six seeded findings across 30 synthetic visits, zero findings in the clean control, and one resolved finding after a targeted correction.
-- Packaged the application with Docker and GitHub Actions and verified 26 local unit and integration tests, alongside a Chromium workflow covering upload, filtering, comparison, and report download.
+- Verified 26 unit and integration tests locally and in GitHub Actions, plus a Docker Compose smoke test covering validation and SQLite history after a container restart.
 
 ## LinkedIn Projects description
 
@@ -21,4 +21,5 @@ The 30-record synthetic reference dataset produced all six expected findings in 
 - [Reproducible results](VERIFICATION.md)
 - [Browser demo and screenshots](DEMO.md)
 - [Technical decisions and scope](TECHNICAL.md)
+- [Verified GitHub Actions run](https://github.com/ploidi/DataGuardClinical/actions/runs/52252980218)
 - [GitHub profile](https://github.com/ploidi)

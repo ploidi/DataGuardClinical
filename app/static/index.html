@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="A local, synthetic-data workspace for clinical visit validation.">
+  <title>DataGuard Clinical · Validation workspace</title>
+  <link rel="icon" href="/assets/icon.png">
+  <link rel="stylesheet" href="/assets/style.css">
+  <script src="/assets/workspace.js" defer></script>
+</head>
+<body>
+  <header class="topbar">
+    <a href="/" class="brand"><span class="brand-icon" aria-hidden="true"><span></span></span><span>DataGuard <strong>Clinical</strong></span></a>
+    <span class="environment"><i></i>Synthetic data workspace</span>
+  </header>
+  <div class="layout">
+    <aside class="sidebar">
+      <p class="nav-label">Workspace</p>
+      <nav aria-label="Workspace">
+        <button class="nav-button active" data-view="dashboard" aria-current="page"><span aria-hidden="true">▦</span> Overview</button>
+        <button class="nav-button" data-view="rules"><span aria-hidden="true">≡</span> Rule configuration</button>
+        <button class="nav-button" data-view="history"><span aria-hidden="true">◷</span> Run history</button>
+        <button class="nav-button" data-view="compare"><span aria-hidden="true">⇄</span> Compare runs</button>
+        <button class="nav-button" data-view="audit"><span aria-hidden="true">▤</span> Audit log</button>
+      </nav>
+      <div class="sidebar-foot"><span class="local-dot"></span>Local validation workspace</div>
+    </aside>
+    <main>
+      <p id="notice" role="status" hidden></p>
+      <section id="dashboard" class="view" aria-labelledby="dashboard-title">
+        <div class="page-heading">
+          <div><p class="eyebrow">Clinical data quality</p><h1 id="dashboard-title">Validation overview</h1><p>Review visit records, triage findings, and verify data corrections.</p></div>
+          <div class="actions"><button id="upload-show" class="button primary">＋ New validation</button></div>
+        </div>
+        <section id="upload-panel" class="panel upload-panel" aria-labelledby="upload-title" hidden>
+          <div class="panel-heading"><div><h2 id="upload-title">Import clinical data</h2><p>Use a synthetic CSV or single-sheet XLSX, up to 5 MiB.</p></div><button id="upload-close" class="button quiet" aria-label="Close upload">×</button></div>
+          <form id="upload-form">
+            <label for="file" class="dropzone"><strong>Choose a CSV or Excel file</strong><span>UTF-8 CSV or values-only XLSX</span></label>
+            <input id="file" name="file" type="file" accept=".csv,.xlsx" required>
+            <div class="actions"><button id="inspect-button" class="button">Inspect columns</button></div>
+          </form>
+          <form id="mapping-form" hidden>
+            <h3>Map source columns</h3>
+            <p id="mapping-info"></p>
+            <div id="mapping-fields" class="mapping-grid"></div>
+            <button class="button primary">Run validation</button>
+          </form>
+        </section>
+        <div class="sample-banner">
+          <div class="sample-mark" aria-hidden="true">✦</div>
+          <div class="sample-copy"><strong>Explore the synthetic visit dataset</strong><span>Start with 30 visit records and six seeded findings.</span></div>
+          <button id="sample-button" class="button sample-button">Run sample <span aria-hidden="true">→</span></button>
+        </div>
+        <div id="empty" class="panel empty">
+          <span class="empty-icon" aria-hidden="true">▤</span><h2>No validation selected</h2>
+          <p>Run the sample, import a file, or open a previous run to review its results.</p>
+          <button id="empty-history" class="button">View run history</button>
+        </div>
+        <div id="results" hidden>
+          <div class="run-strip"><div class="run-meta"><span class="complete-badge"><i></i>Completed</span><span id="run-label"></span></div><div class="actions" id="exports" aria-label="Export the current run"></div></div>
+          <div class="stats" id="metrics"></div>
+          <div class="result-grid">
+            <section class="panel distribution" aria-labelledby="distribution-title">
+              <div class="panel-heading"><div><h2 id="distribution-title">Findings by severity</h2><p>Select a severity to filter the review queue.</p></div></div>
+              <div id="severity-chart"></div>
+            </section>
+            <section class="panel quality" aria-labelledby="quality-title">
+              <div class="panel-heading"><div><h2 id="quality-title">Record quality</h2><p>Share of records with zero findings.</p></div><span class="quality-icon" aria-hidden="true">↗</span></div>
+              <strong id="quality-percent"></strong>
+              <progress id="quality-progress" max="100" aria-label="Record pass rate"></progress>
+              <div class="quality-legend"><span id="clean-count"></span><span id="affected-count"></span></div>
+            </section>
+          </div>
+          <section class="panel findings" aria-labelledby="findings-title">
+            <div class="panel-heading"><div><h2 id="findings-title">Finding review</h2><p>Open a row to see the rule, fields, and validation detail.</p></div></div>
+            <div class="filters">
+              <label>Severity<select id="severity-filter"><option value="">All severities</option><option value="critical">Critical</option><option value="high">High</option><option value="medium">Medium</option><option value="low">Low</option></select></label>
+              <label>Rule<select id="rule-filter"><option value="">All rules</option></select></label>
+              <button id="clear-filters" class="button">Clear filters</button>
+            </div>
+            <div class="table-wrap"><table><thead><tr><th scope="col">Record</th><th scope="col">Severity</th><th scope="col">Rule</th><th scope="col">Finding</th><th scope="col">Details</th></tr></thead><tbody id="finding-rows"></tbody></table></div>
+            <div id="finding-pagination" class="pagination"></div>
+          </section>
+        </div>
+      </section>
+
+      <section id="rules" class="view" hidden aria-labelledby="rules-title">
+        <div class="page-heading"><div><p class="eyebrow">Configuration</p><h1 id="rules-title">Validation rules</h1><p>Customize the rule set for new runs. Saved runs keep their original settings.</p></div></div>
+        <div class="panel padded">
+          <form id="rules-form">
+            <div class="panel-heading"><div><h2>Rule set</h2><p id="rule-count"></p></div><button id="reset-rules" class="button" type="button">Restore defaults</button></div>
+            <label for="rule-editor">Rules JSON</label>
+            <textarea id="rule-editor" spellcheck="false" rows="19" required></textarea>
+            <div class="actions"><button class="button primary">Apply rule set</button></div>
+          </form>
+          <details><summary>Rule parameters</summary><p>Each rule uses an <code>id</code>, <code>kind</code>, <code>field</code> and <code>severity</code>. Remove a rule to disable it.</p>
+            <ul><li><code>required</code>, <code>unique</code>, <code>date</code>, <code>number</code> use the selected field.</li><li><code>range</code> accepts <code>minimum</code> and <code>maximum</code>.</li><li><code>allowed</code> accepts a list of <code>values</code>.</li><li><code>date_order</code> accepts the end field as <code>other</code>.</li><li><code>implies</code> accepts <code>when</code>, <code>other</code>, and <code>then</code>.</li></ul>
+          </details>
+        </div>
+      </section>
+
+      <section id="history" class="view" hidden aria-labelledby="history-title">
+        <div class="page-heading"><div><p class="eyebrow">Traceability</p><h1 id="history-title">Run history</h1><p>Reopen any completed validation and inspect its findings.</p></div></div>
+        <div class="panel"><div class="table-wrap"><table><thead><tr><th scope="col">Run</th><th scope="col">Validated</th><th scope="col">Source</th><th scope="col">Records</th><th scope="col">Findings</th><th scope="col">Pass rate</th><th scope="col">Review</th></tr></thead><tbody id="history-rows"></tbody></table></div><div id="history-pagination" class="pagination"></div></div>
+      </section>
+
+      <section id="compare" class="view" hidden aria-labelledby="compare-title">
+        <div class="page-heading"><div><p class="eyebrow">Remediation</p><h1 id="compare-title">Compare runs</h1><p>See which findings opened, closed, or persisted after a correction.</p></div></div>
+        <div class="panel padded">
+          <form id="compare-form" class="compare-form">
+            <label>Baseline run<select id="before-run" required></select></label>
+            <label>Follow-up run<select id="after-run" required></select></label>
+            <button class="button primary">Compare runs</button>
+          </form>
+          <div id="compare-pagination" class="pagination"></div>
+          <div class="actions comparison-samples"><button id="corrected-sample" class="button" type="button">Run one-fix sample</button><button id="clean-sample" class="button" type="button">Run clean sample</button></div>
+        </div>
+        <div id="comparison-results" hidden>
+          <div id="comparison-metrics" class="stats comparison-stats"></div>
+          <p id="comparison-note" class="callout" hidden>Some visit IDs were missing or repeated. Findings for those records use row position. Inserting, deleting, or reordering those records can affect the match.</p>
+          <section class="panel"><div class="panel-heading padded"><div><h2>Finding changes</h2><p>Record numbers refer to the baseline for closed findings and to the follow-up for opened findings.</p></div></div><div class="table-wrap"><table><thead><tr><th scope="col">Change</th><th scope="col">Baseline record</th><th scope="col">Follow-up record</th><th scope="col">Severity</th><th scope="col">Rule</th></tr></thead><tbody id="comparison-rows"></tbody></table></div><div id="comparison-pagination" class="pagination"></div></section>
+        </div>
+      </section>
+
+      <section id="audit" class="view" hidden aria-labelledby="audit-title">
+        <div class="page-heading"><div><p class="eyebrow">Traceability</p><h1 id="audit-title">Audit log</h1><p>Review completed validations, comparisons, and report generation.</p></div></div>
+        <div class="panel"><div class="table-wrap"><table><thead><tr><th scope="col">Sequence</th><th scope="col">Timestamp</th><th scope="col">Event</th><th scope="col">Run</th><th scope="col">Details</th></tr></thead><tbody id="audit-rows"></tbody></table></div><div id="audit-pagination" class="pagination"></div></div>
+      </section>
+      <footer>DataGuard Clinical <span>Portfolio project · Synthetic research data only</span></footer>
+    </main>
+  </div>
+  <dialog id="record-dialog" aria-labelledby="record-title">
+    <div class="panel-heading"><div><p class="eyebrow">Finding details</p><h2 id="record-title"></h2></div><form method="dialog"><button class="button quiet" aria-label="Close details">×</button></form></div>
+    <dl id="record-details"></dl>
+  </dialog>
+</body>
+</html>

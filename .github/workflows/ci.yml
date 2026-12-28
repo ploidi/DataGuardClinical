@@ -1,0 +1,31 @@
+name: CI
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v7.1.0
+        with:
+          python-version: "3.14"
+          cache: pip
+          cache-dependency-path: |
+            requirements.txt
+            requirements-dev.txt
+      - run: python -m pip install -r requirements-dev.txt
+      - run: python -m pip check
+      - run: python -m pytest -q
+      - run: node --check app/static/workspace.js
+      - name: Smoke test the Docker image
+        run: |
+          docker build -t dataguard-clinical .
+          container=$(docker run -d -p 127.0.0.1:8000:8000 dataguard-clinical)
+          trap 'docker logs "$container"; docker rm -f "$container"' EXIT
+          curl --fail --silent --show-error --retry 10 --retry-delay 1 --retry-connrefused http://127.0.0.1:8000/health
+          curl --fail --silent --show-error http://127.0.0.1:8000/api/demo \
+            -H 'Content-Type: application/json' -d '{"sample":"seeded"}' \
+            | python -c 'import json,sys; assert json.load(sys.stdin)["summary"]["findings"] == 6'
